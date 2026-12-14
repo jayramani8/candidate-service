@@ -31,15 +31,17 @@ The API starts on <http://localhost:8080>. Data is stored in `backend/data/` (H2
 
 | URL | |
 |---|---|
-| <http://localhost:8080/swagger-ui.html> | Interactive API docs. Click **Authorize** and use a demo account. |
+| <http://localhost:8080/swagger-ui.html> | Interactive API docs. Click **Authorize** and sign in with the login below. |
 | <http://localhost:8080/actuator/health> | Health check (public) |
 
-**Demo accounts** (local only; override with environment variables, see `application.yml`):
+**Login** (local default; override with the `APP_ADMIN_USERNAME` / `APP_ADMIN_PASSWORD` environment variables):
 
 | Username | Password | Can |
 |---|---|---|
-| `recruiter` | `recruiter-pass` | read, search, create, update, delete |
-| `viewer` | `viewer-pass` | read, search |
+| `admin` | `admin123` | read, search, create, update, delete |
+
+A read-only account (`viewer` / `viewer-pass`) is also available for checking role permissions
+(override with `APP_VIEWER_USERNAME` / `APP_VIEWER_PASSWORD`).
 
 ### Run the web UI (optional)
 
@@ -51,8 +53,8 @@ npm install
 npm run dev
 ```
 
-Open <http://localhost:5173> and sign in with a demo account. The dev server forwards `/api` calls to the
-backend, so no CORS setup is needed. Viewers see the list read-only; recruiters can add, edit and delete. Refreshing the page keeps you
+Open <http://localhost:5173> and sign in as `admin` / `admin123`. The dev server forwards `/api` calls to the
+backend, so no CORS setup is needed. Read-only users see the list only; the admin can add, edit and delete. Refreshing the page keeps you
 signed in; closing the tab or "Sign out" ends the session.
 
 Frontend checks (run from `frontend/`):
@@ -119,7 +121,7 @@ All endpoints require HTTP Basic auth; write operations require the `RECRUITER` 
 
 ```bash
 # Create
-curl -u recruiter:recruiter-pass -H 'Content-Type: application/json' \
+curl -u admin:admin123 -H 'Content-Type: application/json' \
   http://localhost:8080/api/v1/candidates -d '{
     "firstName": "Priya", "lastName": "Sharma", "email": "priya.sharma@example.com",
     "phone": "+91 98765 43210", "currentTitle": "Backend Engineer", "currentCompany": "Acme",
@@ -127,18 +129,18 @@ curl -u recruiter:recruiter-pass -H 'Content-Type: application/json' \
   }'
 
 # Search + filters: Java developers in Pune with 3-8 years, interviewing or offered, newest first
-curl -u viewer:viewer-pass \
+curl -u admin:admin123 \
   'http://localhost:8080/api/v1/candidates?skills=java&location=pune&minExperience=3&maxExperience=8&status=INTERVIEWING,OFFERED&sort=createdAt,desc'
 
 # Update (send the full record and the version you last read)
-curl -u recruiter:recruiter-pass -X PUT -H 'Content-Type: application/json' \
+curl -u admin:admin123 -X PUT -H 'Content-Type: application/json' \
   http://localhost:8080/api/v1/candidates/<id> -d '{
     "firstName": "Priya", "lastName": "Sharma", "email": "priya.sharma@example.com",
     "yearsOfExperience": 6, "status": "INTERVIEWING", "skills": ["java", "kafka"], "version": 0
   }'
 
 # Delete
-curl -u recruiter:recruiter-pass -X DELETE http://localhost:8080/api/v1/candidates/<id>
+curl -u admin:admin123 -X DELETE http://localhost:8080/api/v1/candidates/<id>
 ```
 
 ### Search parameters

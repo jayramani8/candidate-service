@@ -64,13 +64,13 @@ logging:
     root: INFO
     com.recruiting.candidates: INFO
 
-# Local demo accounts. In any shared environment override them with environment variables:
-#   APP_RECRUITER_USERNAME, APP_RECRUITER_PASSWORD, APP_VIEWER_USERNAME, APP_VIEWER_PASSWORD
+# Local accounts. In any shared environment override them with environment variables:
+#   APP_ADMIN_USERNAME, APP_ADMIN_PASSWORD, APP_VIEWER_USERNAME, APP_VIEWER_PASSWORD
 app:
   security:
     users:
-      - username: ${APP_RECRUITER_USERNAME:recruiter}
-        password: ${APP_RECRUITER_PASSWORD:recruiter-pass}
+      - username: ${APP_ADMIN_USERNAME:admin}
+        password: ${APP_ADMIN_PASSWORD:admin123}
         roles: [RECRUITER]
       - username: ${APP_VIEWER_USERNAME:viewer}
         password: ${APP_VIEWER_PASSWORD:viewer-pass}

@@ -83,13 +83,6 @@ export function LoginForm({ onLogin, initialError = null }: Props) {
           <button type="submit" className="btn btn-primary" disabled={submitting}>
             {submitting ? "Signing in…" : "Sign in"}
           </button>
-          <p className="hint">
-            Demo accounts
-            <br />
-            <code>recruiter / recruiter-pass</code> full access
-            <br />
-            <code>viewer / viewer-pass</code> read only
-          </p>
         </form>
       </section>
     </main>

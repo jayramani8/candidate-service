@@ -42,7 +42,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class CandidateApiIntegrationTest {
 
     private static final String BASE = "/api/v1/candidates";
-    private static final RequestPostProcessor RECRUITER = httpBasic("recruiter", "recruiter-pass");
+    private static final RequestPostProcessor RECRUITER = httpBasic("admin", "admin123");
     private static final RequestPostProcessor VIEWER = httpBasic("viewer", "viewer-pass");
 
     @Autowired
