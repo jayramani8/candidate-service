@@ -1,0 +1,17 @@
+# Backend: build output and the local H2 database
+backend/target/
+backend/data/
+
+# Frontend: dependencies and build/test output
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/
+
+*.log
+
+# IDE / OS / local tool settings
+.idea/
+*.iml
+.vscode/
+.DS_Store
+.claude/

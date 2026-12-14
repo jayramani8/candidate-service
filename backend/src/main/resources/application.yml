@@ -1,0 +1,77 @@
+# Default profile: zero-setup local run with a file-based H2 database (./data), so data survives restarts.
+# Use the "postgres" profile (application-postgres.yml) for a real database.
+
+spring:
+  application:
+    name: candidate-service
+  datasource:
+    url: jdbc:h2:file:./data/candidates;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    username: sa
+    password: ""
+  jpa:
+    # Entities are mapped inside service transactions; never keep a DB connection open while rendering JSON.
+    open-in-view: false
+    hibernate:
+      # Flyway owns the schema; Hibernate only checks that the entities match it.
+      ddl-auto: validate
+    properties:
+      hibernate:
+        # Loads the skills of a whole result page in one query instead of one query per candidate.
+        default_batch_fetch_size: 100
+        jdbc:
+          time_zone: UTC
+  flyway:
+    # Shared migrations plus database-specific extras (e.g. PostgreSQL trigram indexes).
+    locations: classpath:db/migration/common,classpath:db/migration/{vendor}
+  jackson:
+    deserialization:
+      # Reject unknown JSON fields so typos ("yearsExperience") fail loudly instead of being ignored.
+      fail-on-unknown-properties: true
+  data:
+    web:
+      pageable:
+        max-page-size: 100
+        default-page-size: 20
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: ${PORT:8080}
+  error:
+    include-stacktrace: never
+    include-message: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+
+logging:
+  pattern:
+    level: "%5p [%X{requestId:-}]"
+  level:
+    root: INFO
+    com.recruiting.candidates: INFO
+
+# Local demo accounts. In any shared environment override them with environment variables:
+#   APP_RECRUITER_USERNAME, APP_RECRUITER_PASSWORD, APP_VIEWER_USERNAME, APP_VIEWER_PASSWORD
+app:
+  security:
+    users:
+      - username: ${APP_RECRUITER_USERNAME:recruiter}
+        password: ${APP_RECRUITER_PASSWORD:recruiter-pass}
+        roles: [RECRUITER]
+      - username: ${APP_VIEWER_USERNAME:viewer}
+        password: ${APP_VIEWER_PASSWORD:viewer-pass}
+        roles: [VIEWER]
