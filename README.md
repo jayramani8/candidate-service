@@ -7,12 +7,9 @@ with a React web UI.
 candidate-service/
 ├── backend/             Spring Boot REST API (Maven project)
 ├── frontend/            React + TypeScript web UI (Vite)
-├── docs/                design notes and AI usage
 └── docker-compose.yml   backend + PostgreSQL
 ```
 
-* Design decisions, data model and the scaling plan: [`docs/DESIGN.md`](docs/DESIGN.md)
-* How AI was used and how its output was validated: [`docs/AI_USAGE.md`](docs/AI_USAGE.md)
 
 ## Requirements
 
