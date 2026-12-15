@@ -14,6 +14,7 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.web.firewall.RequestRejectedException;
 import org.springframework.validation.FieldError;
 import org.springframework.validation.ObjectError;
 import org.springframework.web.ErrorResponse;
@@ -54,6 +55,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static final int MAX_ECHOED_VALUE_LENGTH = 60;
 
+    /** Shared with the security layer, which rejects requests before they reach a controller. */
+    public static final String REQUEST_REJECTED_DETAIL =
+            "The request was rejected because a header, parameter or URL contains a forbidden value";
+
     @ExceptionHandler(ApiException.class)
     ResponseEntity<Object> handleApiException(ApiException ex, WebRequest request) {
         return handleExceptionInternal(ex, ProblemDetail.forStatusAndDetail(ex.getStatus(), ex.getMessage()),
@@ -74,6 +79,17 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return handleExceptionInternal(ex, ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
                         "The request conflicts with existing data"),
                 new HttpHeaders(), HttpStatus.CONFLICT, request);
+    }
+
+    /**
+     * The security firewall checks header values lazily, so a forbidden character (e.g. a newline) can surface
+     * here when the header is first read. It is the client's fault, and the value is never echoed back.
+     */
+    @ExceptionHandler(RequestRejectedException.class)
+    ResponseEntity<Object> handleRequestRejected(RequestRejectedException ex, WebRequest request) {
+        return handleExceptionInternal(ex, ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
+                        REQUEST_REJECTED_DETAIL),
+                new HttpHeaders(), HttpStatus.BAD_REQUEST, request);
     }
 
     @ExceptionHandler(Exception.class)
@@ -152,6 +168,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             case TypeMismatchException ignored -> ErrorCode.INVALID_PARAMETER;
             case OptimisticLockingFailureException ignored -> ErrorCode.VERSION_CONFLICT;
             case DataIntegrityViolationException ignored -> ErrorCode.DATA_CONFLICT;
+            case RequestRejectedException ignored -> ErrorCode.BAD_REQUEST;
             case NoResourceFoundException ignored -> ErrorCode.RESOURCE_NOT_FOUND;
             case HttpRequestMethodNotSupportedException ignored -> ErrorCode.METHOD_NOT_ALLOWED;
             case HttpMediaTypeNotSupportedException ignored -> ErrorCode.UNSUPPORTED_MEDIA_TYPE;

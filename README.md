@@ -205,4 +205,3 @@ frontend/src
 ```
 
 Tests sit next to the code they cover (`*.test.ts` / `*.test.tsx`).
-# candidate-service

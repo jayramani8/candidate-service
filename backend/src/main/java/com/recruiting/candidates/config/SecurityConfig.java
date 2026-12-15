@@ -2,6 +2,7 @@ package com.recruiting.candidates.config;
 
 import com.recruiting.candidates.candidate.api.CandidateController;
 import com.recruiting.candidates.common.error.ErrorCode;
+import com.recruiting.candidates.common.error.GlobalExceptionHandler;
 import com.recruiting.candidates.common.error.ProblemDetails;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -22,6 +23,7 @@ import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
+import org.springframework.security.web.firewall.RequestRejectedHandler;
 import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
@@ -89,6 +91,16 @@ public class SecurityConfig {
     AccessDeniedHandler accessDeniedHandler(ObjectMapper objectMapper) {
         return (request, response, ex) -> writeProblem(request, response, objectMapper, ProblemDetails.create(
                 HttpStatus.FORBIDDEN, ErrorCode.FORBIDDEN, "You do not have permission to perform this action"));
+    }
+
+    /**
+     * 400 instead of a 500 when the firewall rejects a request before it reaches a controller
+     * (e.g. a newline in a header or an encoded slash in the URL). Picked up by the security filter chain.
+     */
+    @Bean
+    RequestRejectedHandler requestRejectedHandler(ObjectMapper objectMapper) {
+        return (request, response, ex) -> writeProblem(request, response, objectMapper, ProblemDetails.create(
+                HttpStatus.BAD_REQUEST, ErrorCode.BAD_REQUEST, GlobalExceptionHandler.REQUEST_REJECTED_DETAIL));
     }
 
     private static void writeProblem(HttpServletRequest request,

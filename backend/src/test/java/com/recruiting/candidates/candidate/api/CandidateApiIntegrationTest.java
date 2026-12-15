@@ -440,7 +440,17 @@ class CandidateApiIntegrationTest {
             mvc.perform(get(BASE).header("X-Request-Id", "abc-123").with(VIEWER))
                     .andExpect(header().string("X-Request-Id", "abc-123"));
             mvc.perform(get(BASE).header("X-Request-Id", "bad\nid").with(VIEWER))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("BAD_REQUEST"))
                     .andExpect(header().string("X-Request-Id", matchesPattern("[0-9a-f-]{36}")));
+        }
+
+        @Test
+        void firewallRejectionIsBadRequestProblem() throws Exception {
+            // Rejected by the security firewall before any controller runs.
+            mvc.perform(get(BASE + ";jsessionid=x").with(VIEWER))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("BAD_REQUEST"));
         }
     }
 
